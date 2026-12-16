@@ -58,13 +58,82 @@ td:nth-child(5):before,td:nth-child(6):before{display:block;font-size:11px;font-
 td:nth-child(5):before{content:"Market"}
 td:nth-child(6):before{content:"Low"}
 }
+[hidden]{display:none!important}
+#filters{margin:20px auto;max-width:1018px;border-radius:16px;padding:16px;background:white;border:1px solid #dce4ee}
+#summary{float:right;font-size:14px;color:#506079}
+#choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+button{font:600 14px system-ui;cursor:pointer;color:#075e64;background:#eef6f8;border:1px solid #d3e4eb;min-width:46px;min-height:44px;padding:8px 13px;border-radius:12px}
+button[aria-pressed=true]{background:#075e64;color:white;border-color:#075e64}
+button:focus-visible{outline:3px solid #2076c7;outline-offset:2px}
 </style>
 </head>
 <body>
-<header><nav><strong>Hololive <span>OCG</span></strong><a href="#contents">Sets &amp; rarities ↓</a></nav></header>
+<header><nav><strong>Hololive <span>OCG</span></strong><a href="#filters">Filter rarity</a></nav></header>
+<section id="filters" hidden aria-label="Filter by rarity">
+<span id="summary" role="status"></span><strong>Rarity</strong>
+<div id="choices" role="group" aria-label="Choose one or more rarities"></div>
+</section>
 <main>
 {% capture prices %}{% include_relative README.md %}{% endcapture %}
 {{ prices | markdownify }}
 </main>
+<script>
+const DEFAULT_RARITIES = []; // Example: ["SEC", "OUR"]. Empty shows all.
+const main = document.querySelector("main");
+const panel = document.querySelector("#filters");
+const buttons = document.querySelector("#choices");
+const sets = [];
+let current;
+for (const el of main.children) {
+  if (el.tagName === "H3") {
+    current = {title:el, groups:[]};
+    sets.push(current);
+  } else if (current && el.tagName === "H4") {
+    current.groups.push({label:el.textContent.trim(), nodes:[el]});
+  } else if (current && current.groups.length && el.matches("table,p")) {
+    if (!el.querySelector("a[name]")) current.groups.at(-1).nodes.push(el);
+  }
+}
+const data = sets.filter(s=>s.groups.length);
+const labels = [...new Set(data.flatMap(s=>s.groups.map(g=>g.label)))].sort();
+const selected = new Set(DEFAULT_RARITIES.filter(x=>labels.includes(x)));
+function matches(label) {return !selected.size || selected.has(label)}
+function apply() {
+  let count=0;
+  for (const set of data) {
+    set.title.hidden = !set.groups.some(g=>matches(g.label));
+    if (!set.title.hidden) count++;
+    for (const g of set.groups) for (const node of g.nodes) node.hidden=!matches(g.label);
+  }
+  for (const item of main.querySelectorAll("li")) {
+    const links=[...item.querySelectorAll('a[href^="#set-"]')].slice(1);
+    if (!links.length) continue;
+    for (const link of links) link.hidden=!matches(link.textContent.trim());
+    item.hidden=links.every(link=>link.hidden);
+  }
+  for (const b of buttons.children)
+    b.setAttribute("aria-pressed",String(b.value ? selected.has(b.value) : !selected.size));
+  document.querySelector("#summary").textContent=count+" of "+data.length+" sets";
+}
+function choose(label) {
+  if (!label) selected.clear();
+  else if (selected.has(label)) selected.delete(label);
+  else selected.add(label);
+  apply();
+}
+if (labels.length) {
+  for (const label of ["",...labels]) {
+    const b=document.createElement("button");
+    b.value=label;
+    b.textContent=label || "All";
+    b.onclick=()=>choose(label);
+    buttons.append(b);
+  }
+  const anchor=main.querySelector('a[name="contents"]');
+  if (anchor) anchor.closest("p")?.after(panel);
+  apply();
+  panel.hidden=false;
+}
+</script>
 </body>
 </html>
