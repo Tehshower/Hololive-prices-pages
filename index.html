@@ -34,8 +34,11 @@ table{width:100%;border-spacing:0;font-variant-numeric:tabular-nums}
 th,td{padding:10px;text-align:left}
 th{font-size:13px;color:#536379}
 td{border-top:1px solid #e4eaf1}
-td:nth-child(3),td:nth-child(5){font-weight:700}
-td:nth-child(5){color:#007568}
+td:nth-child(3){font-weight:700}
+td:nth-child(5){color:#536379}
+th:nth-child(6){background:#075e64;color:white;border-radius:0 13px 0 0}
+td:nth-child(6){background:#d8f8ee;color:#00594d;font-weight:800;font-size:18px}
+tbody tr:last-child td:nth-child(6){border-bottom-right-radius:13px}
 td:nth-last-child(-n+2),th:nth-last-child(-n+2){text-align:right}
 img{display:block;border-radius:5px;max-width:100%;height:auto}
 table+p a{display:inline-block;padding:12px 0}
@@ -52,11 +55,11 @@ td:nth-child(2){grid-area:1/1/3/2}
 td:nth-child(3){grid-area:1/2;align-self:end;line-height:1.3}
 td:nth-child(3) a{color:#142c49}
 td:nth-child(4){grid-area:2/2;align-self:start;color:#566779;font-size:13px}
-td:nth-child(5){grid-area:1/3;align-self:end;font-size:16px}
-td:nth-child(6){grid-area:2/3;align-self:start;color:#566779}
+td:nth-child(5){grid-area:2/3;align-self:start;padding-right:8px}
+td:nth-child(6){grid-area:1/3;align-self:end;padding:4px 8px;border-radius:9px}
 td:nth-child(5):before,td:nth-child(6):before{display:block;font-size:11px;font-weight:500;color:#55657b}
 td:nth-child(5):before{content:"Market"}
-td:nth-child(6):before{content:"Low"}
+td:nth-child(6):before{content:"Low";color:inherit;font-weight:700}
 }
 [hidden]{display:none!important}
 #filters{margin:20px auto;max-width:1018px;border-radius:16px;padding:16px;background:white;border:1px solid #dce4ee}
